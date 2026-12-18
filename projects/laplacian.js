@@ -7,7 +7,10 @@
 
   function fit(canvas) {
     const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth, h = parseInt(canvas.getAttribute('height'), 10);
+    // Base CSS height is read once and kept in data-h: setting canvas.height below
+    // rewrites the height attribute, so re-reading it would multiply by dpr each call.
+    if (!canvas.dataset.h) canvas.dataset.h = canvas.getAttribute('height');
+    const w = canvas.clientWidth, h = parseInt(canvas.dataset.h, 10);
     canvas.style.height = h + 'px';
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -258,7 +261,7 @@
   }
 
   function nearestNode(canvas, g, ev) {
-    const r = canvas.getBoundingClientRect(), w = r.width, h = parseInt(canvas.getAttribute('height'), 10), pad = 12;
+    const r = canvas.getBoundingClientRect(), w = r.width, h = r.height, pad = 12;
     const mx = ev.clientX - r.left, my = ev.clientY - r.top;
     let best = -1, bd = 1e9;
     g.pos.forEach(([x, y], i) => {

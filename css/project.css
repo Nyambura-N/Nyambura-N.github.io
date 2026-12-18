@@ -297,3 +297,8 @@ input[type=range] { accent-color: var(--accent); width: 160px; }
 .results-table tr.ours td { background: #F1F4F2; }
 .results-table td b { color: var(--accent); font-weight: 600; }
 .results-table td:first-child, .results-table th:first-child { white-space: nowrap; }
+
+/* Mobile: let grid columns shrink below their content (wide tables scroll inside
+   their frame instead of widening the page), and let long display math scroll. */
+.fig-row > * { min-width: 0; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.1rem 0; }
