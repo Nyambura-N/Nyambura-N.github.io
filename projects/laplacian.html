@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laplacian Eigenvector Pre-training — Nyambura Njenga</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/project.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+</head>
+<body>
+<div class="page project-page">
+
+  <nav>
+    <a class="home" href="../index.html">N. Njenga</a>
+    <div class="nav-links">
+      <a href="../index.html">About</a>
+      <a href="../papers.html">Papers</a>
+      <a href="../projects.html" class="active">Projects</a>
+      <a href="../writing.html">Writing</a>
+      <a href="../cv.html">CV</a>
+    </div>
+  </nav>
+
+  <!-- ── Hero ── -->
+  <header class="project-hero">
+    <div class="project-kicker">Project · Graph neural networks</div>
+    <h1>Teaching graph neural networks to think globally</h1>
+    <div class="project-kicker" style="margin-top:-0.4rem">LELM: Laplacian Eigenvector Learning Module</div>
+    <p class="project-lede">
+      Standard graph neural networks use message passing to propagate information across edges. Message passing networks,
+      however, often struggle to simultaneously capture large-scale graph structure and local structure: with only a few
+      message passing layers, each node sees just its local neighborhood, and with many layers, the node embeddings begin
+      to blend together. We pre-train GNNs to learn both global structure and local identity.
+    </p>
+    <div class="project-meta">
+      <span>H. Dai*, N. Njenga*, H. Madhu, S. Viswanath, R. Pellico†, I. Adelstein†, S. Krishnaswamy†</span>
+      <span>Extended Abstract, TAG-DS 2025 · Spotlight Flash Talk</span>
+      <a href="https://arxiv.org/abs/2509.02803">arXiv</a>
+      <a href="https://github.com/Nyambura-N/GIN-pretraining">Code</a>
+    </div>
+  </header>
+
+  <!-- ── Key results ── -->
+  <div class="results-strip">
+    <div class="result">
+      <div class="num">−43%</div>
+      <div class="label">test MAE on ZINC for a GIN pre-trained with LELM (0.228 → 0.130)</div>
+    </div>
+    <div class="result">
+      <div class="num">−31%</div>
+      <div class="label">test MAE on ZINC for the GPS graph transformer (0.150 → 0.104)</div>
+    </div>
+    <div class="result">
+      <div class="num">Spotlight</div>
+      <div class="label">Flash Talk, TAG-DS 2025</div>
+    </div>
+  </div>
+
+  <!-- ── 1. Eigenvectors ── -->
+  <section class="chapter">
+    <div class="chapter-num">01 — The idea</div>
+    <h2>The shape of a graph, written in eigenvectors</h2>
+
+    <div class="prose">
+      <p>The graph Laplacian $L = D - A$ is a matrix that encodes a graph's connections. Its eigenvectors, $L\psi_k =
+      \lambda_k \psi_k$, tell us about the graph's structure. Low-frequency eigenvectors (those with small eigenvalues)
+      vary slowly across the graph and reveal large-scale structure, such as large clusters and other large-scale features.
+      High-frequency eigenvectors oscillate from node to node and describe what is happening at a local level.</p>
+    </div>
+
+    <div class="figure" id="eig-fig">
+      <span class="demo-badge" style="background:#E6EFEB;color:#3D6B5E">Exact computation</span>
+      <div class="fig-row eig-row">
+        <div>
+          <div class="panel-title">Eigenvector <span class="m">ψ<sub class="k-label">1</sub></span> on the graph</div>
+          <canvas id="eig-canvas" height="210"></canvas>
+        </div>
+        <div>
+          <div class="panel-title">Entries of <span class="m">ψ<sub class="k-label">1</sub></span> by node</div>
+          <canvas id="eig-plot" height="210"></canvas>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="graph-pick">Graph</label>
+          <select id="graph-pick" class="select">
+            <option value="path">Path</option>
+            <option value="communities">Two communities</option>
+            <option value="grid">Grid</option>
+            <option value="ring">Ring</option>
+            <option value="molecule">Molecule-like</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="k">Eigenvector</label>
+          <input type="range" id="k" min="1" max="10" step="1" value="1">
+          <output id="k-out" class="eig-out">ψ<sub>1</sub> · λ<sub>1</sub> = 0.000</output>
+        </div>
+        <div class="legend">
+          <span><i style="border-color:#A0623B;border-top-width:6px"></i>negative</span>
+          <span><i style="border-color:#3D6B5E;border-top-width:6px"></i>positive</span>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:0.6rem">ψ<sub>1</sub> is constant (λ<sub>1</sub> = 0). Slide right: the low-frequency eigenvectors vary slowly and trace the graph's large-scale shape; higher ones oscillate faster.</p>
+    </div>
+    <p class="figure-caption">
+      <b>Figure 1.</b> Eigenvectors of the graph Laplacian $L = D - A$, ordered by eigenvalue and computed
+      exactly in your browser. Left: each node colored by its entry in $\psi_k$. Right: the same entries plotted by node.
+    </p>
+  </section>
+
+  <!-- ── 2. Embeddings + model ── -->
+  <section class="chapter">
+    <div class="chapter-num">02 — The method</div>
+    <h2>Giving the network structural context</h2>
+
+    <div class="prose">
+      <p>The first phase of our framework is what we call <em>feature augmentation</em>. To each node we append additional
+      features that tell us where the node is in the graph (wavelet positional embeddings) and how it is connected to the
+      rest of the graph (diffused Dirac embeddings). Both are built from the graph's diffusion operator and its wavelets,
+      shown below.</p>
+    </div>
+
+    <div class="figure" id="wav-fig">
+      <span class="demo-badge" style="background:#E6EFEB;color:#3D6B5E">Exact computation</span>
+      <div class="multiples-head">
+        <div class="panel-title">Wavelet positional embeddings · anchors <span class="anchor-chip">i</span> <span class="anchor-chip">j</span></div>
+      </div>
+      <div class="multiples" id="wav-grid"></div>
+      <div class="readout">
+        <div class="panel-title">Embedding <span class="m">w<sub class="sel-label">1</sub></span> of the selected node</div>
+        <canvas id="wav-strip" height="58"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="wav-graph">Graph</label>
+          <select id="wav-graph" class="select">
+            <option value="molecule">Molecule-like</option>
+            <option value="communities">Two communities</option>
+            <option value="ring">Ring</option>
+          </select>
+        </div>
+        <button class="btn" id="wav-anchors">New random anchors</button>
+        <span class="hint">Click a node to see its embedding.</span>
+      </div>
+    </div>
+    <p class="figure-caption">
+      <b>Figure 2.</b> Wavelet positional embeddings. With the diffusion operator $P = D^{-1}A$ and wavelets
+      $\Psi_0 = I - P$, $\Psi_j = P^{2^{j-1}} - P^{2^j}$, node $m$ gets $w_{m,k} = \Psi_k(m,\cdot)\,[\delta_i\;\delta_j]$.
+      Two anchor nodes $i, j$ are chosen at random and Dirac signals $\delta_i, \delta_j$
+      are passed through each wavelet. Row 1 colors every node $m$ by $\Psi_k(m, i)$, row 2 by $\Psi_k(m, j)$, for scales
+      $k = 1, \dots, 4$. Each panel has its own color scale.
+    </p>
+
+    <div class="figure" id="dif-fig">
+      <span class="demo-badge" style="background:#E6EFEB;color:#3D6B5E">Exact computation</span>
+      <div class="multiples-head">
+        <div class="panel-title">Diffused Dirac embeddings</div>
+      </div>
+      <div class="multiples" id="dif-grid"></div>
+      <div class="readout">
+        <div class="panel-title">Embedding <span class="m">d<sub class="sel-label">1</sub></span> of the selected node</div>
+        <canvas id="dif-strip" height="58"></canvas>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label for="dif-graph">Graph</label>
+          <select id="dif-graph" class="select">
+            <option value="communities">Two communities</option>
+            <option value="molecule">Molecule-like</option>
+            <option value="ring">Ring</option>
+          </select>
+        </div>
+        <span class="hint">Click a node to see its embedding.</span>
+      </div>
+    </div>
+    <p class="figure-caption">
+      <b>Figure 3.</b> Diffused Dirac embeddings. Each node $m$ is colored by $d_{m,k} = \Psi_k(m,\cdot)\,P(m,\cdot)^\top$ for
+      scales $k = 1, \dots, 4$, which reflects the connectivity around that node. Each panel has its own color scale.
+    </p>
+
+    <div class="prose">
+      <p>During pre-training, we attach an MLP to the GNN we want to pre-train. The GNN's node-wise outputs are concatenated
+      into a single vector for each graph and passed into the MLP, whose final layer predicts the $k$ lowest-frequency
+      eigenvectors of the graph Laplacian.</p>
+    </div>
+
+    <div class="figure">
+      <img src="img/laplacian-model.svg" alt="LELM pipeline: input graph, node feature augmentation, base GNN, then a graph-level MLP predicting eigenvectors during pre-training, or a downstream prediction head" style="width:100%;display:block">
+    </div>
+    <p class="figure-caption"><b>Figure 4.</b> Overview of the LELM pre-training pipeline. The base GNN and the downstream prediction head can be any user-defined architecture.</p>
+  </section>
+
+  <!-- ── 3. Learning ── -->
+  <section class="chapter">
+    <div class="chapter-num">03 — Training</div>
+    <h2>What the network learns</h2>
+
+    <div class="prose">
+      <p>We train with two objective functions. The <em>energy loss</em>
+      $$\mathcal{L}_{\text{energy}} = \frac{1}{k}\sum_{i=1}^{k} \hat{u}_i^\top L\,\hat{u}_i$$
+      ensures that the predicted vectors span the same space as the $k$ lowest-frequency eigenvectors, and the
+      <em>eigenvector loss</em>
+      $$\mathcal{L}_{\text{eigvec}} = \frac{1}{k}\sum_{i=1}^{k} \big\lVert L\,\hat{u}_i - \lambda_i \hat{u}_i \big\rVert$$
+      forces the correct ordering of the lowest-frequency eigenvectors. Both loss functions are sign and basis invariant.</p>
+    </div>
+
+    <div class="figure">
+      <div class="legend" style="justify-content:flex-end;margin-bottom:0.4rem">
+        <span><i style="border-color:#1A1A18"></i>Ground truth</span>
+        <span><i class="dashed" style="border-color:#3D6B5E"></i>LELM prediction</span>
+      </div>
+      <div id="eigvec-fig"></div>
+    </div>
+    <p class="figure-caption"><b>Figure 5.</b> Predicted eigenvectors (dashed) against the ground truth (solid) for the first six eigenvectors of a single
+      21-node molecule from the ZINC validation set, predicted by the standard GIN. Nodes are sorted by $\psi_2(i)$, and each prediction's sign is
+      chosen so that $\hat{u}_i \cdot \psi_i \ge 0$.</p>
+  </section>
+
+  <!-- ── 4. Results ── -->
+  <section class="chapter">
+    <div class="chapter-num">04 — Results</div>
+    <h2>Better molecular property prediction</h2>
+
+    <div class="prose">
+      <p>We tested our pre-training framework on two base models, GIN and GPS (a graph transformer), using two molecular
+      property prediction benchmarks: ZINC (along with a smaller version, ZINC-12k) and QM9. Our experiments show that,
+      overall, LELM improves performance on these molecular property prediction tasks, and that the graph-level MLP is a key
+      part of LELM's success. We also compared LELM with other structure-based pre-training targets, and LELM outperformed
+      all of them.</p>
+    </div>
+
+    <div class="figure table-wrap">
+      <table class="results-table">
+        <thead>
+          <tr><th rowspan="2">Model</th><th>ZINC full</th><th>ZINC subset</th><th colspan="7" class="grp">QM9</th></tr>
+          <tr><th>Pen. log p</th><th>Pen. log p</th><th>μ</th><th>α</th><th>ε<sub>HOMO</sub></th><th>ε<sub>LUMO</sub></th><th>Δε</th><th>⟨R²⟩</th><th>ZPVE</th></tr>
+        </thead>
+        <tbody>
+          <tr class="ours"><td>GIN + LELM</td><td>0.130</td><td>0.353</td><td>0.484</td><td><b>0.489</b></td><td><b>0.00353</b></td><td><b>0.00371</b></td><td>0.00513</td><td><b>28.103</b></td><td><b>0.00048</b></td></tr>
+          <tr><td>GIN (baseline)</td><td>0.228</td><td>0.438</td><td>0.472</td><td>1.132</td><td>0.00386</td><td>0.00399</td><td>0.00562</td><td>50.909</td><td>0.00240</td></tr>
+          <tr class="ours"><td>GPS + LELM</td><td><b>0.104</b></td><td><b>0.210</b></td><td>0.502</td><td>0.592</td><td>0.00372</td><td>0.00408</td><td><b>0.00511</b></td><td>33.606</td><td>0.00178</td></tr>
+          <tr><td>GPS (baseline)</td><td>0.150</td><td>0.358</td><td><b>0.413</b></td><td>0.718</td><td>0.00434</td><td>0.00442</td><td>0.00592</td><td>80.503</td><td>0.00111</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="figure-caption"><b>Table 1.</b> Test MAE (↓) on ZINC (single metric) and QM9 (first seven target properties). Bold marks the best result in each column.</p>
+
+    <div class="fig-row" style="margin-top:1.5rem">
+      <div>
+        <div class="figure table-wrap">
+          <table class="results-table">
+            <thead><tr><th>Pre-training target</th><th>ZINC full</th><th>ZINC subset</th></tr></thead>
+            <tbody>
+              <tr class="ours"><td>LELM</td><td><b>0.130</b></td><td><b>0.353</b></td></tr>
+              <tr><td>Node degree</td><td>0.238</td><td>0.471</td></tr>
+              <tr><td>Local clustering coefficient</td><td>1.493</td><td>1.551</td></tr>
+              <tr><td>Cycle counting</td><td>0.285</td><td>0.420</td></tr>
+              <tr><td>Lap eigenvalues</td><td>0.250</td><td>0.520</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="figure-caption"><b>Table 2.</b> Test MAE (↓) when pre-training a GIN on ZINC to predict alternative structural targets.</p>
+      </div>
+      <div>
+        <div class="figure table-wrap">
+          <table class="results-table">
+            <thead><tr><th>Model</th><th>ZINC full</th><th>ZINC subset</th></tr></thead>
+            <tbody>
+              <tr class="ours"><td>GIN + LELM</td><td>0.130</td><td>0.353</td></tr>
+              <tr><td>… no graph-level MLP</td><td>0.152</td><td>0.435</td></tr>
+              <tr class="ours"><td>GPS + LELM</td><td><b>0.104</b></td><td><b>0.210</b></td></tr>
+              <tr><td>… no graph-level MLP</td><td>0.126</td><td>0.261</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="figure-caption"><b>Table 3.</b> Test MAE (↓) on ZINC when the graph-level MLP is replaced by a node-wise MLP during pre-training.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ── 5. Closing ── -->
+  <section class="chapter" style="border-bottom:none">
+    <div class="chapter-num">05 — Takeaway</div>
+    <h2>Seeing the whole graph</h2>
+    <div class="prose">
+      <p>A wide variety of graph-based tasks require both global and local structure for accurate predictions. LELM is
+      designed to bridge that gap, using spectral graph theory to give message-passing networks a view of the whole graph.</p>
+    </div>
+  </section>
+
+  <footer>
+    Nyambura Njenga &nbsp;·&nbsp; Georgia Institute of Technology
+  </footer>
+</div>
+
+<script src="laplacian.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LELM pipeline: input graph, node feature augmentation, base GNN, graph-level MLP predicting eigenvectors during pre-training, or a downstream prediction head" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#A9ADA6"/>
+    </marker>
+    <g id="bar">
+      <rect width="34" height="7" rx="1" fill="#C96B5C"/>
+      <line x1="8.5" y1="0" x2="8.5" y2="7" stroke="#fff" stroke-width="1"/>
+      <line x1="17" y1="0" x2="17" y2="7" stroke="#fff" stroke-width="1"/>
+      <line x1="25.5" y1="0" x2="25.5" y2="7" stroke="#fff" stroke-width="1"/>
+    </g>
+  </defs>
+
+  <!-- Pre-training task region -->
+  <rect x="512" y="14" width="476" height="166" rx="6" fill="#FBF5E4"/>
+  <text x="750" y="36" text-anchor="middle" font-size="14" font-weight="600" fill="#1A1A18">Eigenvector Pre-Training Task</text>
+
+  <!-- Input graph -->
+  <text x="78" y="66" text-anchor="middle" font-size="13" font-weight="600" font-style="italic" fill="#1A1A18">Input Graph</text>
+  <text x="78" y="86" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#1A1A18">G = (V, E, X)</text>
+  <g stroke="#1A1A18" stroke-width="1.2">
+    <line x1="42" y1="128" x2="72" y2="114"/><line x1="72" y1="114" x2="104" y2="132"/>
+    <line x1="42" y1="128" x2="56" y2="162"/><line x1="56" y1="162" x2="92" y2="156"/>
+    <line x1="92" y1="156" x2="104" y2="132"/><line x1="72" y1="114" x2="92" y2="156"/>
+    <line x1="92" y1="156" x2="112" y2="182"/>
+  </g>
+  <g fill="#8FB9DE" stroke="#4E7FAD" stroke-width="1.2">
+    <circle cx="42" cy="128" r="7"/><circle cx="72" cy="114" r="7"/><circle cx="104" cy="132" r="7"/>
+    <circle cx="56" cy="162" r="7"/><circle cx="92" cy="156" r="7"/><circle cx="112" cy="182" r="7"/>
+  </g>
+  <use href="#bar" x="24" y="99"/><use href="#bar" x="102" y="112"/><use href="#bar" x="24" y="175"/><use href="#bar" x="100" y="196"/>
+
+  <!-- arrow -->
+  <line x1="138" y1="140" x2="178" y2="140" stroke="#A9ADA6" stroke-width="7" marker-end="url(#ah)"/>
+
+  <!-- Node feature augmentation -->
+  <text x="252" y="58" text-anchor="middle" font-size="13" font-weight="600" font-style="italic" fill="#1A1A18">Node Feature</text>
+  <text x="252" y="74" text-anchor="middle" font-size="13" font-weight="600" font-style="italic" fill="#1A1A18">Augmentation</text>
+  <text x="252" y="94" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#1A1A18">G̃ = (V, E, X̃)</text>
+  <g transform="translate(176,0)" stroke="#1A1A18" stroke-width="1.2">
+    <line x1="42" y1="132" x2="72" y2="118"/><line x1="72" y1="118" x2="104" y2="136"/>
+    <line x1="42" y1="132" x2="56" y2="166"/><line x1="56" y1="166" x2="92" y2="160"/>
+    <line x1="92" y1="160" x2="104" y2="136"/><line x1="72" y1="118" x2="92" y2="160"/>
+    <line x1="92" y1="160" x2="112" y2="186"/>
+  </g>
+  <g transform="translate(176,0)" fill="#8FB9DE" stroke="#4E7FAD" stroke-width="1.2">
+    <circle cx="42" cy="132" r="7"/><circle cx="72" cy="118" r="7"/><circle cx="104" cy="136" r="7"/>
+    <circle cx="56" cy="166" r="7"/><circle cx="92" cy="160" r="7"/><circle cx="112" cy="186" r="7"/>
+  </g>
+  <use href="#bar" x="196" y="103"/><use href="#bar" x="230" y="103"/>
+  <use href="#bar" x="278" y="116"/><use href="#bar" x="312" y="116"/>
+  <use href="#bar" x="186" y="180"/><use href="#bar" x="220" y="180"/>
+  <use href="#bar" x="276" y="200"/><use href="#bar" x="310" y="200"/>
+
+  <!-- arrow -->
+  <line x1="352" y1="110" x2="392" y2="110" stroke="#A9ADA6" stroke-width="7" marker-end="url(#ah)"/>
+
+  <!-- Base GNN -->
+  <rect x="400" y="72" width="96" height="76" rx="12" fill="#CFEBD3" stroke="#1A1A18" stroke-width="1.5"/>
+  <text x="448" y="106" text-anchor="middle" font-size="15" font-weight="600" fill="#1A1A18">Base</text>
+  <text x="448" y="125" text-anchor="middle" font-size="15" font-weight="600" fill="#1A1A18">GNN</text>
+
+  <!-- arrow -->
+  <line x1="504" y1="110" x2="548" y2="110" stroke="#A9ADA6" stroke-width="7" marker-end="url(#ah)"/>
+
+  <!-- Concatenated node embeddings -->
+  <g stroke="#7A7E77" stroke-width="0.8" font-size="7" fill="#1A1A18">
+    <rect x="558" y="50" width="16" height="13" fill="#E4EDC5"/><rect x="558" y="63" width="16" height="13" fill="#E4EDC5"/><rect x="558" y="76" width="16" height="13" fill="#E4EDC5"/>
+    <rect x="558" y="89" width="16" height="13" fill="#F2CFE0"/><rect x="558" y="102" width="16" height="13" fill="#F2CFE0"/><rect x="558" y="115" width="16" height="13" fill="#F2CFE0"/>
+    <rect x="558" y="128" width="16" height="13" fill="#CDE7E6"/><rect x="558" y="141" width="16" height="13" fill="#CDE7E6"/><rect x="558" y="154" width="16" height="13" fill="#CDE7E6"/>
+  </g>
+
+  <!-- arrow -->
+  <line x1="586" y1="110" x2="630" y2="110" stroke="#A9ADA6" stroke-width="7" marker-end="url(#ah)"/>
+
+  <!-- Graph-level MLP -->
+  <rect x="640" y="66" width="104" height="88" rx="12" fill="#F2CFDB" stroke="#1A1A18" stroke-width="1.5"/>
+  <text x="692" y="99" text-anchor="middle" font-size="15" font-weight="600" fill="#1A1A18">Graph</text>
+  <text x="692" y="117" text-anchor="middle" font-size="15" font-weight="600" fill="#1A1A18">Level</text>
+  <text x="692" y="135" text-anchor="middle" font-size="15" font-weight="600" fill="#1A1A18">MLP</text>
+
+  <!-- arrow -->
+  <line x1="752" y1="110" x2="796" y2="110" stroke="#A9ADA6" stroke-width="7" marker-end="url(#ah)"/>
+
+  <!-- Eigenvectors -->
+  <text x="890" y="78" text-anchor="middle" font-size="14" font-weight="600" font-style="italic" fill="#1A1A18">Eigenvectors</text>
+  <text x="890" y="118" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#1A1A18">û<tspan font-size="13" dy="5">1</tspan><tspan dy="-5">, …, û</tspan><tspan font-size="13" dy="5">k</tspan></text>
+
+  <!-- Downstream branch -->
+  <path d="M448 156 L448 248 L540 248" fill="none" stroke="#A9ADA6" stroke-width="7" marker-end="url(#ah)"/>
+  <rect x="550" y="218" width="166" height="60" rx="10" fill="#B9D6EF" stroke="#1A1A18" stroke-width="1.5"/>
+  <text x="633" y="244" text-anchor="middle" font-size="15" font-weight="600" fill="#1A1A18">Downstream</text>
+  <text x="633" y="263" text-anchor="middle" font-size="15" font-weight="600" fill="#1A1A18">Prediction Head</text>
+</svg>

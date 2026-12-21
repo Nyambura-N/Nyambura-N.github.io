@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nyambura Njenga</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- KaTeX for math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ]
+    })">
+  </script>
+</head>
+<body>
+<div class="page">
+
+  <nav>
+    <a class="home" href="index.html">N. Njenga</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">About</a>
+      <a href="papers.html">Papers</a>
+      <a href="projects.html">Projects</a>
+      <a href="writing.html">Writing</a>
+      <a href="cv.html">CV</a>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <img
+            src="photo2.jpg"
+            alt="Nyambura Njenga"
+            class="profile-photo"
+    >
+    <div>
+      <h1>Nyambura Njenga</h1>
+      <p class="tagline">
+        PhD Student, Machine Learning &nbsp;·&nbsp; Georgia Tech &nbsp;·&nbsp;
+        <span>In-context learning &nbsp;·&nbsp; Dynamical systems &nbsp;·&nbsp; Transformer theory</span>
+      </p>
+    </div>
+  </header>
+
+  <section>
+    <h2>About</h2>
+    <div class="about-text">
+      <p>
+        I'm a first-year PhD student in Machine Learning at Georgia Tech, advised by
+        <a href="https://wliao60.math.gatech.edu/">Wenjing Liao</a> and
+        <a href="https://hmzhou.math.gatech.edu/">Haomin Zhou</a>.
+        I'm broadly interested in understanding how deep learning models work, both statistically and mechanistically.
+        Right now I'm approaching this through the lens of memory and history-dependence.
+      </p>
+      <p>
+        I'm currently working on two projects. The first is Graph Neural Delay Differential Equations (GN-DDE), which
+        learns the delays in how signals travel through networked systems, from synthetic diffusion to brain recordings.
+        The second extends the statistical theory of in-context learning in transformers to delayed, non-Markovian
+        sequences, where what matters for the next step lies far back in the context.
+      </p>
+      <p>
+        Before starting the PhD, I studied Mathematics and Computer Science at Georgia Tech, where I received the Outstanding
+        Research in Mathematics award and co-authored work on graph neural network pre-training presented at TAG-DS 2025.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Selected papers</h2>
+    <ul class="paper-list">
+      <li>
+        <span class="paper-title">
+          A Graph Laplacian Eigenvector-based Pre-training Method for Graph Neural Networks
+        </span>
+        <div class="paper-links">
+          <a href="https://arxiv.org/abs/2509.02803">arXiv</a>
+        </div>
+        <span class="paper-meta">
+          H. Dai*, N. Njenga* et al. &nbsp;·&nbsp;
+          Extended Abstract, TAG-DS 2025 &nbsp;·&nbsp; Spotlight Flash Talk
+        </span>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Recent writing</h2>
+    <ul class="writing-list">
+      <li>
+        <span class="post-title">
+          What does it take for a transformer to learn a dynamical system in-context?
+        </span>
+        <span class="post-date">Coming soon</span>
+      </li>
+    </ul>
+    <p style="margin-top:1.25rem; font-size:0.85rem; color:var(--text-muted);">
+      <a href="writing.html">All posts →</a>
+    </p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p class="contact-line">
+      <a href="mailto:nyambura.njenga@gatech.edu">nyambura.njenga@gatech.edu</a>
+    </p>
+    <p class="contact-line">
+      <a href="https://github.com/Nyambura-N">GitHub</a>
+      &nbsp;·&nbsp;
+      <a href="https://scholar.google.com/citations?user=LB1I2nIAAAAJ&amp;hl=en">Google Scholar</a>
+      &nbsp;·&nbsp;
+      <a href="Njenga_CV.pdf">CV (PDF)</a>
+    </p>
+  </section>
+
+  <footer>
+    Nyambura Njenga &nbsp;·&nbsp; Georgia Institute of Technology
+  </footer>
+
+</div>
+</body>
+</html>
